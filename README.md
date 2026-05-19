@@ -1,27 +1,53 @@
-# recon.py - Modular OSINT Recon Tool
+# Recon.py
 
-A lightweight, modular OSINT tool built for Termux on Android.
-No exotic dependencies. Just Python, requests, and colorama.
+Lightweight modular OSINT reconnaissance tool built for Termux and low-resource environments.
+
+Designed to run cleanly on Android using Python with minimal dependencies.
+
+## Features
+
+- Username enumeration across 25+ platforms
+- Email breach lookup
+- Phone number intelligence lookup
+- Config-based API key storage
+- Colored terminal output
+- Output logging to text files
+- Minimal dependencies
+- Termux compatible
+
+---
+
+## Requirements
+
+- Python 3.8+
+- Termux (recommended)
+- Internet connection
+
+### Python dependencies
+
+```bash
+pip install requests colorama
+```
 
 ---
 
 ## Installation (Termux)
 
 ```bash
-# Update packages
 pkg update && pkg upgrade
 
-# Install Python
-pkg install python
+pkg install python git
 
-# Install dependencies
+git clone https://github.com/Pha4tom/OSINT-tool.git
+
+cd OSINT-tool
+
 pip install requests colorama
+```
 
-# Clone or copy the tool
-mkdir ~/recon-tool && cd ~/recon-tool
-# (paste or copy recon.py and config.json here)
+Optional:
 
-# Make it executable (optional)
+```bash
 chmod +x recon.py
 ```
 
@@ -29,125 +55,163 @@ chmod +x recon.py
 
 ## Configuration
 
-Edit `config.json` to store your API keys so you don't have to pass them every time:
+Create a `config.json` file:
 
 ```json
 {
-  "hibp_key":  "your_haveibeenpwned_key",
-  "phone_key": "your_abstractapi_key"
+  "hibp_key": "YOUR_RAPIDAPI_KEY",
+  "phone_key": "YOUR_ABSTRACTAPI_KEY"
 }
 ```
 
-Get your keys here:
-- HIBP (email breach): https://haveibeenpwned.com/API/Key ($3.50/month)
-- AbstractAPI (phone): https://www.abstractapi.com/phone-validation-api (free tier available)
+Example template:
+
+```bash
+cp config.example.json config.json
+```
 
 ---
 
-## Usage
+## API Providers
 
-### General syntax
+### BreachDirectory (RapidAPI)
+
+Used for email breach checks.
+
+- Free tier available
+- Requires RapidAPI account
+
+Website:
+https://rapidapi.com/rohan-patra/api/breachdirectory
+
+---
+
+### AbstractAPI
+
+Used for phone number intelligence.
+
+- Carrier lookup
+- Country detection
+- Line type detection
+
+Website:
+https://www.abstractapi.com/phone-validation-api
+
+---
+
+# Usage
+
+## General Syntax
 
 ```bash
 python recon.py <module> <target> [options]
 ```
 
-### Module 1: Username Enumeration
+---
 
-Check a username across 25+ platforms in real time.
+# Modules
+
+## Username Enumeration
+
+Search usernames across multiple platforms.
+
+### Example
 
 ```bash
 python recon.py username johndoe
+```
+
+Save output:
+
+```bash
 python recon.py username johndoe --output results.txt
 ```
 
-**Example output:**
+### Supported Platforms
 
-```
-  [+] GitHub               FOUND    https://github.com/johndoe
-  [-] Reddit               Not found
-  [+] Dev.to               FOUND    https://dev.to/johndoe
-  [?] Instagram            ERROR: Timeout
-  ...
-
-  Summary for 'johndoe'
-  Found   : 7
-  Not found: 16
-  Errors  : 2
-```
+GitHub, Reddit, Twitter/X, Instagram, TikTok, Twitch, YouTube, Pinterest, Snapchat, LinkedIn, Medium, GitLab, Steam, Roblox, Tumblr, and more.
 
 ---
 
-### Module 2: Email Breach Checker
+## Email Breach Lookup
 
-Check an email against HaveIBeenPwned v3.
+Check whether an email appears in known breach datasets.
+
+### Example
+
+```bash
+python recon.py email user@example.com
+```
+
+Using explicit API key:
 
 ```bash
 python recon.py email user@example.com --api-key YOUR_KEY
-python recon.py email user@example.com  # uses config.json
-python recon.py email user@example.com --output breaches.txt
-```
-
-**Example output:**
-
-```
-  ● Adobe
-    Domain      : adobe.com
-    Date        : 2013-10-04
-    Accounts    : 152,445,165
-    Data leaked : Email addresses, Password hints, Passwords, Usernames
-    Description : In October 2013, 153 million Adobe accounts were breached...
 ```
 
 ---
 
-### Module 3: Phone Number Lookup
+## Phone Number Lookup
 
-Look up carrier, country, and line type for a phone number.
+Retrieve metadata about a phone number.
+
+### Example
 
 ```bash
-python recon.py phone +14155551234 --api-key YOUR_KEY
-python recon.py phone +447911123456  # uses config.json
-python recon.py phone +14155551234 --output phone_result.txt
+python recon.py phone +14155551234
 ```
 
-**Example output:**
+Save results:
 
-```
-  Number (intl)  : +1 415-555-1234
-  Number (local) : (415) 555-1234
-  Valid          : YES
-  Country        : United States (US)
-  Location       : California
-  Carrier        : AT&T
-  Line type      : mobile
+```bash
+python recon.py phone +14155551234 --output phone.txt
 ```
 
 ---
 
-## Saving Output
+## Output Files
 
-Any module supports `--output filename.txt`:
+All modules support:
 
 ```bash
-python recon.py username target --output ~/storage/downloads/report.txt
+--output filename.txt
 ```
 
-Results are appended, so you can run multiple modules to the same file.
+Example:
+
+```bash
+python recon.py username target --output report.txt
+```
+
+Results are appended automatically.
 
 ---
 
 ## Notes
 
-- Some platforms (Instagram, TikTok) aggressively block scrapers. Results may vary.
-- Twitter/X frequently changes its behavior for unauthenticated requests.
-- The tool adds a small delay between username checks to avoid rate limiting.
-- All requests use a realistic Android mobile User-Agent.
+- Some services aggressively rate-limit automated requests.
+- Instagram and TikTok detection may occasionally fail.
+- Twitter/X changes behavior frequently.
+- Mobile User-Agent headers are used by default.
+- Small delays are added between requests to reduce rate limiting.
 
 ---
 
-## Legal
+## Legal Disclaimer
 
-This tool is for educational use and authorized investigations only.
-Do not use it to investigate people without their consent or a lawful basis.
-The developer assumes no responsibility for misuse.
+This tool is intended for:
+
+- Educational purposes
+- Authorized investigations
+- Defensive security research
+
+Do not use this tool against targets without authorization.
+
+The developer assumes no liability for misuse.
+
+---
+
+## Author
+
+GitHub:
+https://github.com/Pha4tom
